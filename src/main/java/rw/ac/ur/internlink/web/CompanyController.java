@@ -133,6 +133,6 @@ public class CompanyController {
     @GetMapping("/applications/{id}/cv")
     public ResponseEntity<Resource> cv(@AuthenticationPrincipal AuthUser me, @PathVariable Long id) {
         StudentService.CvFile cv = students.cv(lookup.companyApplication(me.id(), id).getStudent());
-        return Downloads.pdf(cv.resource(), cv.name(), true);
+        return Downloads.cv(cv.resource(), cv.name());
     }
 }

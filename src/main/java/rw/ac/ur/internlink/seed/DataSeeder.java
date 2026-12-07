@@ -42,7 +42,6 @@ public class DataSeeder implements ApplicationRunner {
     private final ApplicationEventRepository events;
     private final ListItemRepository listItems;
     private final MessageRepository messages;
-    private final AnnouncementRepository announcements;
     private final PasswordEncoder encoder;
     private final FileStorageService files;
     private final TransactionTemplate tx;
@@ -51,7 +50,7 @@ public class DataSeeder implements ApplicationRunner {
                       CompanyRepository companies, InternshipRepository internships,
                       ApplicationRepository applications, ApplicationEventRepository events,
                       ListItemRepository listItems, MessageRepository messages,
-                      AnnouncementRepository announcements, PasswordEncoder encoder, FileStorageService files,
+                      PasswordEncoder encoder, FileStorageService files,
                       PlatformTransactionManager transactionManager) {
         this.props = props;
         this.users = users;
@@ -62,7 +61,6 @@ public class DataSeeder implements ApplicationRunner {
         this.events = events;
         this.listItems = listItems;
         this.messages = messages;
-        this.announcements = announcements;
         this.encoder = encoder;
         this.files = files;
         this.tx = new TransactionTemplate(transactionManager);
@@ -187,15 +185,6 @@ public class DataSeeder implements ApplicationRunner {
         message(a1, inzira.getUser(), "Hello Aline, thank you for applying. Can you bring a laptop to the interview?", 3);
         message(a1, aline.getUser(), "Hello, yes I will bring it. Thank you.", 2);
 
-        Announcement welcome = new Announcement();
-        welcome.setTitle("Applications for the 2027 internship season are open. Most deadlines fall in January.");
-        welcome.setAudience(Audience.ALL);
-        announcements.save(welcome);
-        Announcement students2 = new Announcement();
-        students2.setTitle("Upload your CV as a PDF before you send applications.");
-        students2.setBody("Companies see your profile and CV together. Ask the internship office if you need help.");
-        students2.setAudience(Audience.STUDENTS);
-        announcements.save(students2);
     }
 
     private User user(String name, String email, String password, Role role) {

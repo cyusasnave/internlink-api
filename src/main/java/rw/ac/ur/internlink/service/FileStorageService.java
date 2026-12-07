@@ -34,25 +34,62 @@ public class FileStorageService {
         Files.createDirectories(root.resolve("logos"));
     }
 
+    /** CV formats people actually have. The file's first bytes must match its extension. */
+    public static final String CV_FORMATS = "PDF, Word (DOC or DOCX), OpenDocument (ODT), RTF, text, or an image (PNG, JPG, WebP)";
+
     public String storeCv(Long studentId, MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            throw ApiException.badRequest("file_missing", "Choose a PDF file to upload.");
+            throw ApiException.badRequest("file_missing", "Choose a file to upload.");
         }
         if (file.getSize() > MAX_CV_BYTES) {
             throw ApiException.badRequest("file_too_large", "CVs can be up to 5 MB. Yours is "
                     + (file.getSize() / (1024 * 1024)) + " MB.");
         }
+        String original = file.getOriginalFilename() == null ? "" : file.getOriginalFilename();
+        int dot = original.lastIndexOf('.');
+        String ext = dot < 0 ? "" : original.substring(dot + 1).toLowerCase(Locale.ROOT);
+        if (ext.equals("jpeg")) ext = "jpg";
+        byte[] head;
         try (InputStream in = file.getInputStream()) {
-            byte[] head = in.readNBytes(5);
-            if (head.length < 4 || head[0] != '%' || head[1] != 'P' || head[2] != 'D' || head[3] != 'F') {
-                throw ApiException.badRequest("file_type", "Upload your CV as a PDF.");
-            }
+            head = in.readNBytes(512);
         } catch (IOException e) {
             throw ApiException.badRequest("file_unreadable", "That file could not be read. Try again.");
         }
-        String name = "cv/" + studentId + "-" + UUID.randomUUID() + ".pdf";
+        if (!cvContentMatches(ext, head)) {
+            throw ApiException.badRequest("file_type", "Upload your CV as " + CV_FORMATS + ".");
+        }
+        String name = "cv/" + studentId + "-" + UUID.randomUUID() + "." + ext;
         write(file, name);
         return name;
+    }
+
+    static boolean cvContentMatches(String ext, byte[] h) {
+        return switch (ext) {
+            case "pdf" -> starts(h, "%PDF".getBytes());
+            case "docx", "odt" -> starts(h, new byte[] {'P', 'K', 3, 4});
+            case "doc" -> starts(h, new byte[] {(byte) 0xD0, (byte) 0xCF, 0x11, (byte) 0xE0});
+            case "rtf" -> starts(h, "{\\rtf".getBytes());
+            case "png" -> starts(h, new byte[] {(byte) 0x89, 'P', 'N', 'G'});
+            case "jpg" -> starts(h, new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF});
+            case "webp" -> h.length >= 12 && starts(h, "RIFF".getBytes()) && h[8] == 'W' && h[9] == 'E' && h[10] == 'B' && h[11] == 'P';
+            case "txt" -> isText(h);
+            default -> false;
+        };
+    }
+
+    private static boolean starts(byte[] h, byte[] prefix) {
+        if (h.length < prefix.length) return false;
+        for (int i = 0; i < prefix.length; i++) {
+            if (h[i] != prefix[i]) return false;
+        }
+        return true;
+    }
+
+    private static boolean isText(byte[] h) {
+        for (byte b : h) {
+            if (b == 0) return false;
+        }
+        return h.length > 0;
     }
 
     public String storeLogo(Long companyId, MultipartFile file) {

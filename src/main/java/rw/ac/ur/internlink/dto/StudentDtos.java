@@ -32,7 +32,7 @@ public final class StudentDtos {
             @Past(message = "Pick a date in the past.") LocalDate dateOfBirth,
             String district,
             String department,
-            @Min(value = 1, message = "Pick a year from 1 to 5.") @Max(value = 5, message = "Pick a year from 1 to 5.") Integer yearOfStudy,
+            @Min(value = 3, message = "Choose Year 3 or Year 4.") @Max(value = 4, message = "Choose Year 3 or Year 4.") Integer yearOfStudy,
             @Size(max = 2000, message = "Keep your bio under 2000 characters.") String bio,
             @Size(max = 255) String linkedinUrl,
             @Size(max = 255) String githubUrl) {

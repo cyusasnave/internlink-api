@@ -91,7 +91,7 @@ public class ManageController {
     @GetMapping("/students/{id}/cv")
     public ResponseEntity<Resource> studentCv(@PathVariable Long id) {
         StudentService.CvFile cv = students.cv(lookup.student(id));
-        return Downloads.pdf(cv.resource(), cv.name(), true);
+        return Downloads.cv(cv.resource(), cv.name());
     }
 
     @GetMapping("/internships")

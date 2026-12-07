@@ -64,7 +64,7 @@ public class StudentController {
     @GetMapping("/profile/cv")
     public ResponseEntity<Resource> cv(@AuthenticationPrincipal AuthUser me) {
         StudentService.CvFile cv = students.ownCv(me.id());
-        return Downloads.pdf(cv.resource(), cv.name(), true);
+        return Downloads.cv(cv.resource(), cv.name());
     }
 
     @GetMapping("/list")
