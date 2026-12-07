@@ -1,5 +1,7 @@
 # UR InternLink API
 
+> **Human-Centred Design course project** · School of ICT, University of Rwanda. The design approach is described in the [web app's README](https://github.com/cyusasnave/internlink-web#human-centred-design).
+
 Spring Boot backend for **UR InternLink**. It connects School of ICT students at the University of Rwanda with companies that offer ICT internships: one profile, many applications, and every status in one place.
 
 The web app lives in [internlink-web](https://github.com/cyusasnave/internlink-web).

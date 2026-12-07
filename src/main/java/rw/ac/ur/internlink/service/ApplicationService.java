@@ -217,6 +217,7 @@ public class ApplicationService {
                 "/student/applications/" + a.getId());
         mail.notify(studentUser, templates.interviewScheduled(studentUser.getLocale(), studentUser.getFullName(),
                 a.getInternship().getTitle(), company, req.at(), a.getInterviewLocation(), a.getId()));
+        audit.log(companyUserId, "SCHEDULE_INTERVIEW", "APPLICATION", a.getId(), req.at().toString());
         return detail(a);
     }
 
