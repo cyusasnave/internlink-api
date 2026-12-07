@@ -1,0 +1,62 @@
+# Local stack: Postgres, a test mail inbox, and the API.
+#   docker compose up -d db mailpit        -> run the API yourself with `mvn spring-boot:run`
+#   docker compose up -d --build           -> everything in Docker
+#   docker compose --profile full up -d --build   -> also builds ../internlink-web
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-internlink}
+      POSTGRES_USER: ${DB_USERNAME:-internlink}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-internlink}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-internlink} -d ${DB_NAME:-internlink}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Catches every email locally; open http://localhost:8025 to read them.
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  api:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-internlink}
+      DB_USERNAME: ${DB_USERNAME:-internlink}
+      DB_PASSWORD: ${DB_PASSWORD:-internlink}
+      UPLOAD_DIR: /app/uploads
+      # Inside Docker the test inbox is the "mailpit" container. Set DOCKER_MAIL_HOST=smtp.gmail.com to use Gmail.
+      MAIL_HOST: ${DOCKER_MAIL_HOST:-mailpit}
+    ports:
+      - "8080:8080"
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    profiles: ["full"]
+    build:
+      context: ../internlink-web
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  db-data:
+  uploads:
